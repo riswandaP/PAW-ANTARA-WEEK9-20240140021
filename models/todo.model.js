@@ -1,6 +1,5 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
-const User = require("./user.model");
 
 const Todo = sequelize.define(
   "Todo",
@@ -14,9 +13,25 @@ const Todo = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    description: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    priority: {
+      type: DataTypes.ENUM("low", "medium", "high"),
+      defaultValue: "medium",
+    },
+    due_date: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
     is_done: {
       type: DataTypes.BOOLEAN,
       defaultValue: false,
+    },
+    category_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
     },
     user_id: {
       type: DataTypes.INTEGER,
@@ -28,9 +43,5 @@ const Todo = sequelize.define(
     timestamps: true,
   },
 );
-
-// relasi: satu user punya banyak todo
-User.hasMany(Todo, { foreignKey: "user_id", onDelete: "CASCADE" });
-Todo.belongsTo(User, { foreignKey: "user_id" });
 
 module.exports = Todo;

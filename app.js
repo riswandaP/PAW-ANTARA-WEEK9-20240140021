@@ -5,10 +5,17 @@ const { sequelize } = require("./models");
 
 const authRoutes = require("./routes/auth.routes");
 const todoRoutes = require("./routes/todo.routes");
+const categoryRoutes = require("./routes/category.routes");
 
 const app = express();
 
+// View engine EJS
+app.set("view engine", "ejs");
+app.set("views", "./views");
+
+app.use(express.static("public"));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use(
   session({
@@ -22,11 +29,14 @@ app.use(
   }),
 );
 
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/todos", todoRoutes);
+app.use("/api/categories", categoryRoutes);
 
+// View Route
 app.get("/", (req, res) => {
-  res.json({ message: "Todo API jalan 🚀" });
+  res.render("index");
 });
 
 const PORT = process.env.PORT || 3000;
@@ -36,8 +46,8 @@ async function start() {
     await sequelize.authenticate();
     console.log("Koneksi database berhasil");
 
-    // sync model ke db (bikin tabel kalo belum ada)
-    await sequelize.sync();
+    // sync model ke db (bikin tabel / update kolom kalo belum ada)
+    await sequelize.sync({ alter: true });
     console.log("Sync model selesai");
 
     app.listen(PORT, () => {

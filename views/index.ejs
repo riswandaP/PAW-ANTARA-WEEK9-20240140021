@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo App - PAW Week 9</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .task-done {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased flex flex-col">
+
+  <!-- ============================================== -->
+  <!-- NAVBAR -->
+  <!-- ============================================== -->
+  <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-100">
+            <i class="fa-solid fa-check-double text-lg"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg text-slate-900 tracking-tight leading-none">TaskFlow</h1>
+            <span class="text-xs text-indigo-600 font-medium">PAW Week 9 (Sequelize CRUD)</span>
+          </div>
+        </div>
+
+        <!-- User Profile & Action (Shown when logged in) -->
+        <div id="nav-user-section" class="hidden items-center space-x-3">
+          <div class="flex items-center space-x-2 bg-slate-100 py-1.5 px-3 rounded-full border border-slate-200">
+            <div class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center" id="user-avatar">
+              U
+            </div>
+            <span class="text-sm font-semibold text-slate-700" id="user-display-name">Username</span>
+          </div>
+          <button onclick="openCategoryModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-medium transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-tags text-slate-500"></i>
+            <span class="hidden sm:inline">Kategori</span>
+          </button>
+          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-sm font-medium transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================== -->
+  <!-- MAIN CONTAINER -->
+  <!-- ============================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ============================================== -->
+    <!-- AUTH SECTION (When not logged in) -->
+    <!-- ============================================== -->
+    <div id="auth-section" class="max-w-md mx-auto my-6">
+      <div class="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
+        <!-- Auth Tabs -->
+        <div class="flex border-b border-slate-200 bg-slate-50/50 p-1">
+          <button id="tab-login-btn" onclick="switchAuthTab('login')" class="flex-1 py-3 text-center text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white rounded-lg shadow-sm transition">
+            Masuk (Login)
+          </button>
+          <button id="tab-register-btn" onclick="switchAuthTab('register')" class="flex-1 py-3 text-center text-sm font-medium text-slate-500 hover:text-slate-800 transition">
+            Daftar (Register)
+          </button>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <!-- LOGIN FORM -->
+          <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Username</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i class="fa-solid fa-user text-sm"></i>
+                </span>
+                <input type="text" id="login-username" required placeholder="Masukkan username"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm transition outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Password</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i class="fa-solid fa-lock text-sm"></i>
+                </span>
+                <input type="password" id="login-password" required placeholder="Masukkan password"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm transition outline-none">
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit-login" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-200 transition flex items-center justify-center space-x-2">
+              <span>Masuk ke Dashboard</span>
+              <i class="fa-solid fa-arrow-right text-sm"></i>
+            </button>
+          </form>
+
+          <!-- REGISTER FORM -->
+          <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Username Baru</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i class="fa-solid fa-user-plus text-sm"></i>
+                </span>
+                <input type="text" id="reg-username" required placeholder="Pilih username unik"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm transition outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Password</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i class="fa-solid fa-key text-sm"></i>
+                </span>
+                <input type="password" id="reg-password" required placeholder="Minimal 6 karakter"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm transition outline-none">
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit-register" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-lg shadow-emerald-200 transition flex items-center justify-center space-x-2">
+              <span>Daftar Akun Baru</span>
+              <i class="fa-solid fa-user-check text-sm"></i>
+            </button>
+          </form>
+
+          <!-- QUICK LOGIN DUMMY SEED USERS -->
+          <div class="mt-6 pt-6 border-t border-slate-200">
+            <p class="text-xs font-semibold text-slate-500 mb-2.5 text-center">⚡ Login Cepat Akun Demo (Password: password123):</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="quickLogin('rizki')" class="py-1.5 px-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 rounded-lg text-xs font-semibold transition border border-slate-200 text-center">
+                👤 rizki
+              </button>
+              <button type="button" onclick="quickLogin('budi')" class="py-1.5 px-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 rounded-lg text-xs font-semibold transition border border-slate-200 text-center">
+                👤 budi
+              </button>
+              <button type="button" onclick="quickLogin('wanda')" class="py-1.5 px-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 rounded-lg text-xs font-semibold transition border border-slate-200 text-center">
+                👤 wanda
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- DASHBOARD SECTION (When logged in) -->
+    <!-- ============================================== -->
+    <div id="dashboard-section" class="hidden space-y-6">
+
+      <!-- WELCOME & QUICK ACTIONS -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-indigo-200">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-md mb-2">
+            <i class="fa-solid fa-sparkles mr-1.5"></i> Dashboard Manajemen Tugas
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Halo, <span id="welcome-username" class="underline decoration-indigo-300">User</span>! 👋</h2>
+          <p class="text-indigo-100 text-sm mt-1">Kelola target pekerjaan dan perkuliahan kamu dengan rapi.</p>
+        </div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openTodoModal()" class="px-5 py-3 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm shadow-md transition flex items-center space-x-2">
+            <i class="fa-solid fa-plus text-indigo-600"></i>
+            <span>Tambah Todo Baru</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STATS CARDS -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Todo</p>
+            <h3 class="text-2xl font-black text-slate-800 mt-1" id="stat-total">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+        </div>
+        <!-- Selesai -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Selesai</p>
+            <h3 class="text-2xl font-black text-emerald-600 mt-1" id="stat-completed">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+        <!-- Pending -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Belum Selesai</p>
+            <h3 class="text-2xl font-black text-amber-600 mt-1" id="stat-pending">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+        </div>
+        <!-- High Priority -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Prioritas Tinggi</p>
+            <h3 class="text-2xl font-black text-rose-600 mt-1" id="stat-high">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-fire"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER & SEARCH TOOLBAR -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row gap-3">
+          <!-- Search input -->
+          <div class="flex-1 relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i class="fa-solid fa-magnifying-glass text-sm"></i>
+            </span>
+            <input type="text" id="filter-search" oninput="debounceFetchTodos()" placeholder="Cari judul atau deskripsi todo..."
+              class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+          </div>
+
+          <!-- Status Filter Pills -->
+          <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+            <button onclick="setStatusFilter('all')" id="filter-status-all" class="px-3 py-1.5 rounded-lg bg-white shadow-sm text-indigo-600">Semua</button>
+            <button onclick="setStatusFilter('pending')" id="filter-status-pending" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Aktif</button>
+            <button onclick="setStatusFilter('completed')" id="filter-status-completed" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Selesai</button>
+          </div>
+
+          <!-- Priority Filter -->
+          <select id="filter-priority" onchange="fetchTodos()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Semua Prioritas</option>
+            <option value="high">🔥 Tinggi (High)</option>
+            <option value="medium">⚡ Sedang (Medium)</option>
+            <option value="low">🌱 Rendah (Low)</option>
+          </select>
+
+          <!-- Category Filter -->
+          <select id="filter-category" onchange="fetchTodos()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Semua Kategori</option>
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- CATEGORY CHIPS BAR -->
+        <div class="flex items-center space-x-2 overflow-x-auto pb-1 custom-scrollbar text-xs">
+          <span class="text-slate-400 font-medium whitespace-nowrap">Kategori:</span>
+          <div id="category-chips" class="flex items-center space-x-2">
+            <!-- Populated dynamically -->
+          </div>
+          <button onclick="openCategoryModal()" class="px-2.5 py-1 rounded-full border border-dashed border-indigo-400 text-indigo-600 hover:bg-indigo-50 whitespace-nowrap font-medium">
+            <i class="fa-solid fa-plus mr-1"></i>Kelola
+          </button>
+        </div>
+      </div>
+
+      <!-- TODOS LIST -->
+      <div class="space-y-3" id="todos-container">
+        <!-- Loading State -->
+        <div class="text-center py-12">
+          <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-600 mb-3"></i>
+          <p class="text-sm text-slate-500 font-medium">Memuat data todo...</p>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ============================================== -->
+  <!-- FOOTER -->
+  <!-- ============================================== -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4">
+      <p>Tugas Pemrograman Berbasis Web (PAW) Minggu 9 &bull; Express + Sequelize ORM + PostgreSQL</p>
+    </div>
+  </footer>
+
+  <!-- ============================================== -->
+  <!-- MODAL: ADD / EDIT TODO -->
+  <!-- ============================================== -->
+  <div id="modal-todo" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-in fade-in zoom-in duration-200">
+      <div class="flex justify-between items-center mb-5">
+        <h3 class="text-lg font-bold text-slate-900" id="modal-todo-title">Tambah Todo Baru</h3>
+        <button onclick="closeTodoModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="form-todo" onsubmit="handleSaveTodo(event)" class="space-y-4">
+        <input type="hidden" id="todo-id" value="">
+
+        <!-- Title -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Judul Todo <span class="text-rose-500">*</span></label>
+          <input type="text" id="todo-title" required placeholder="Contoh: Menyelesaikan laporan praktikum"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Deskripsi / Catatan (Opsional)</label>
+          <textarea id="todo-description" rows="2" placeholder="Detail atau catatan pengerjaan..."
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+        </div>
+
+        <!-- Category & Priority Row -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kategori</label>
+            <select id="todo-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="">Tanpa Kategori</option>
+              <!-- Dynamic options -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Prioritas</label>
+            <select id="todo-priority" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="medium">⚡ Sedang (Medium)</option>
+              <option value="high">🔥 Tinggi (High)</option>
+              <option value="low">🌱 Rendah (Low)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Due Date -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tenggat Waktu / Deadline (Opsional)</label>
+          <input type="date" id="todo-duedate"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+
+        <div class="flex justify-end space-x-2 pt-4 border-t border-slate-100">
+          <button type="button" onclick="closeTodoModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-sm font-semibold transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-200 transition">
+            Simpan Todo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: CATEGORY MANAGEMENT -->
+  <!-- ============================================== -->
+  <div id="modal-category" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-in fade-in zoom-in duration-200">
+      <div class="flex justify-between items-center mb-5">
+        <h3 class="text-lg font-bold text-slate-900">Kelola Kategori</h3>
+        <button onclick="closeCategoryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Add Category Form -->
+      <form id="form-add-category" onsubmit="handleAddCategory(event)" class="flex gap-2 mb-6">
+        <div class="flex-1">
+          <input type="text" id="cat-new-name" required placeholder="Nama kategori baru..."
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <input type="color" id="cat-new-color" value="#6366f1" title="Pilih warna"
+            class="w-11 h-11 p-1 bg-slate-50 border border-slate-300 rounded-xl cursor-pointer">
+        </div>
+        <button type="submit" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </form>
+
+      <!-- Category List -->
+      <div class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar" id="category-modal-list">
+        <!-- Loaded dynamically -->
+      </div>
+
+      <div class="flex justify-end pt-4 mt-4 border-t border-slate-100">
+        <button type="button" onclick="closeCategoryModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <!-- ============================================== -->
+  <script>
+    let currentUser = null;
+    let currentStatusFilter = 'all';
+    let categoriesList = [];
+    let todosList = [];
+    let debounceTimer = null;
+
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+    });
+
+    // ==============================================
+    // AUTH LOGIC
+    // ==============================================
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.success && data.data) {
+          currentUser = data.data;
+          renderApp();
+        } else {
+          currentUser = null;
+          renderApp();
+        }
+      } catch (err) {
+        currentUser = null;
+        renderApp();
+      }
+    }
+
+    function renderApp() {
+      const authSection = document.getElementById('auth-section');
+      const dashboardSection = document.getElementById('dashboard-section');
+      const navUserSection = document.getElementById('nav-user-section');
+
+      if (currentUser) {
+        authSection.classList.add('hidden');
+        dashboardSection.classList.remove('hidden');
+        navUserSection.classList.remove('hidden');
+        navUserSection.classList.add('flex');
+
+        document.getElementById('user-display-name').textContent = currentUser.username;
+        document.getElementById('welcome-username').textContent = currentUser.username;
+        document.getElementById('user-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+
+        fetchCategories();
+        fetchTodos();
+      } else {
+        authSection.classList.remove('hidden');
+        dashboardSection.classList.add('hidden');
+        navUserSection.classList.add('hidden');
+        navUserSection.classList.remove('flex');
+      }
+    }
+
+    function switchAuthTab(tab) {
+      const formLogin = document.getElementById('form-login');
+      const formRegister = document.getElementById('form-register');
+      const tabLoginBtn = document.getElementById('tab-login-btn');
+      const tabRegisterBtn = document.getElementById('tab-register-btn');
+
+      if (tab === 'login') {
+        formLogin.classList.remove('hidden');
+        formRegister.classList.add('hidden');
+        tabLoginBtn.className = 'flex-1 py-3 text-center text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white rounded-lg shadow-sm transition';
+        tabRegisterBtn.className = 'flex-1 py-3 text-center text-sm font-medium text-slate-500 hover:text-slate-800 transition';
+      } else {
+        formLogin.classList.add('hidden');
+        formRegister.classList.remove('hidden');
+        tabRegisterBtn.className = 'flex-1 py-3 text-center text-sm font-bold text-emerald-600 border-b-2 border-emerald-600 bg-white rounded-lg shadow-sm transition';
+        tabLoginBtn.className = 'flex-1 py-3 text-center text-sm font-medium text-slate-500 hover:text-slate-800 transition';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value;
+      const password = document.getElementById('login-password').value;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Berhasil Masuk',
+            text: 'Selamat datang, ' + data.data.username + '!',
+            timer: 1500,
+            showConfirmButton: false
+          });
+          currentUser = data.data;
+          renderApp();
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal Masuk',
+            text: data.message || 'Username atau password salah',
+          });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value;
+      const password = document.getElementById('reg-password').value;
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Registrasi Berhasil',
+            text: 'Akun berhasil dibuat. Silakan login!',
+          });
+          switchAuthTab('login');
+          document.getElementById('login-username').value = username;
+          document.getElementById('login-password').value = password;
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Registrasi Gagal',
+            text: data.message || 'Username sudah digunakan',
+          });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+      }
+    }
+
+    function quickLogin(username) {
+      document.getElementById('login-username').value = username;
+      document.getElementById('login-password').value = 'password123';
+      document.getElementById('form-login').dispatchEvent(new Event('submit'));
+    }
+
+    async function handleLogout() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        currentUser = null;
+        renderApp();
+        Swal.fire({
+          icon: 'info',
+          title: 'Sampai Jumpa',
+          text: 'Anda berhasil logout.',
+          timer: 1200,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // ==============================================
+    // CATEGORY MANAGEMENT LOGIC
+    // ==============================================
+    async function fetchCategories() {
+      try {
+        const res = await fetch('/api/categories');
+        const data = await res.json();
+        if (data.success) {
+          categoriesList = data.data;
+          renderCategories();
+        }
+      } catch (err) {
+        console.error('Gagal mengambil kategori:', err);
+      }
+    }
+
+    function renderCategories() {
+      // 1. Render di dropdown filter
+      const filterSelect = document.getElementById('filter-category');
+      const currentSelected = filterSelect.value;
+      filterSelect.innerHTML = '<option value="">Semua Kategori</option>';
+      categoriesList.forEach(c => {
+        filterSelect.innerHTML += `<option value="${c.id}" ${currentSelected == c.id ? 'selected' : ''}>${c.name}</option>`;
+      });
+
+      // 2. Render di dropdown modal todo
+      const todoCatSelect = document.getElementById('todo-category');
+      todoCatSelect.innerHTML = '<option value="">Tanpa Kategori</option>';
+      categoriesList.forEach(c => {
+        todoCatSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+      });
+
+      // 3. Render Category Chips di toolbar
+      const chipsContainer = document.getElementById('category-chips');
+      chipsContainer.innerHTML = '';
+      categoriesList.forEach(c => {
+        const active = filterSelect.value == c.id ? 'ring-2 ring-offset-1 ring-indigo-500 font-bold' : 'opacity-85 hover:opacity-100';
+        chipsContainer.innerHTML += `
+          <button type="button" onclick="selectCategoryChip('${c.id}')" 
+            class="px-2.5 py-1 rounded-full text-xs text-white font-medium transition ${active}"
+            style="background-color: ${c.color || '#6366f1'}">
+            ${c.name}
+          </button>
+        `;
+      });
+
+      // 4. Render di Modal Kelola Kategori
+      const modalList = document.getElementById('category-modal-list');
+      if (categoriesList.length === 0) {
+        modalList.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada kategori. Buat sekarang!</p>';
+      } else {
+        modalList.innerHTML = categoriesList.map(c => `
+          <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+            <div class="flex items-center space-x-2.5">
+              <span class="w-4 h-4 rounded-full" style="background-color: ${c.color}"></span>
+              <span class="text-sm font-semibold text-slate-700">${c.name}</span>
+            </div>
+            <button onclick="handleDeleteCategory(${c.id})" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition text-xs">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectCategoryChip(catId) {
+      const filterSelect = document.getElementById('filter-category');
+      if (filterSelect.value == catId) {
+        filterSelect.value = '';
+      } else {
+        filterSelect.value = catId;
+      }
+      renderCategories();
+      fetchTodos();
+    }
+
+    function openCategoryModal() {
+      document.getElementById('modal-category').classList.remove('hidden');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('modal-category').classList.add('hidden');
+    }
+
+    async function handleAddCategory(e) {
+      e.preventDefault();
+      const name = document.getElementById('cat-new-name').value;
+      const color = document.getElementById('cat-new-color').value;
+
+      try {
+        const res = await fetch('/api/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, color })
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('cat-new-name').value = '';
+          fetchCategories();
+        } else {
+          Swal.fire({ icon: 'error', title: 'Gagal', text: data.message });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+      }
+    }
+
+    async function handleDeleteCategory(id) {
+      const confirm = await Swal.fire({
+        title: 'Hapus Kategori?',
+        text: 'Todo dengan kategori ini akan berubah menjadi tanpa kategori.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        confirmButtonText: 'Ya, Hapus'
+      });
+
+      if (!confirm.isConfirmed) return;
+
+      try {
+        const res = await fetch('/api/categories/' + id, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          fetchCategories();
+          fetchTodos();
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+      }
+    }
+
+    // ==============================================
+    // TODO CRUD LOGIC
+    // ==============================================
+    function debounceFetchTodos() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(fetchTodos, 300);
+    }
+
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      ['all', 'pending', 'completed'].forEach(s => {
+        const btn = document.getElementById('filter-status-' + s);
+        if (s === status) {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-white shadow-sm text-indigo-600 font-bold';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 font-medium';
+        }
+      });
+      fetchTodos();
+    }
+
+    async function fetchTodos() {
+      const container = document.getElementById('todos-container');
+      const search = document.getElementById('filter-search').value;
+      const priority = document.getElementById('filter-priority').value;
+      const category_id = document.getElementById('filter-category').value;
+
+      let url = `/api/todos?status=${currentStatusFilter}`;
+      if (search) url += `&search=${encodeURIComponent(search)}`;
+      if (priority) url += `&priority=${priority}`;
+      if (category_id) url += `&category_id=${category_id}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.success) {
+          todosList = data.data;
+          renderTodosList();
+          updateStats();
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="p-6 bg-rose-50 text-rose-600 rounded-2xl text-center text-sm">${err.message}</div>`;
+      }
+    }
+
+    function updateStats() {
+      // Ambil keseluruhan statistik dari list aktif
+      const total = todosList.length;
+      const completed = todosList.filter(t => t.is_done).length;
+      const pending = total - completed;
+      const high = todosList.filter(t => t.priority === 'high' && !t.is_done).length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-completed').textContent = completed;
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-high').textContent = high;
+    }
+
+    function renderTodosList() {
+      const container = document.getElementById('todos-container');
+      if (todosList.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-10 border border-slate-200 text-center shadow-sm">
+            <div class="w-16 h-16 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center mx-auto text-2xl mb-4">
+              <i class="fa-solid fa-clipboard-list"></i>
+            </div>
+            <h4 class="text-base font-bold text-slate-800">Tidak ada Todo yang cocok</h4>
+            <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Semua target pekerjaanmu sudah selesai atau belum ada todo yang dibuat dengan filter ini.</p>
+            <button onclick="openTodoModal()" class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition">
+              <i class="fa-solid fa-plus mr-1"></i> Tambah Todo Sekarang
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = todosList.map(todo => {
+        // Priority badges
+        let priorityBadge = '';
+        if (todo.priority === 'high') {
+          priorityBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200"><i class="fa-solid fa-fire mr-1"></i>Tinggi</span>`;
+        } else if (todo.priority === 'medium') {
+          priorityBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200"><i class="fa-solid fa-bolt mr-1"></i>Sedang</span>`;
+        } else {
+          priorityBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200"><i class="fa-solid fa-leaf mr-1"></i>Rendah</span>`;
+        }
+
+        // Category badge
+        let categoryBadge = '';
+        if (todo.category) {
+          categoryBadge = `
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white shadow-xs" style="background-color: ${todo.category.color || '#6366f1'}">
+              ${todo.category.name}
+            </span>
+          `;
+        }
+
+        // Due date badge
+        let dueDateBadge = '';
+        if (todo.due_date) {
+          const isOverdue = new Date(todo.due_date) < new Date().setHours(0,0,0,0) && !todo.is_done;
+          dueDateBadge = `
+            <span class="inline-flex items-center text-[11px] font-semibold ${isOverdue ? 'text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md font-bold' : 'text-slate-500'}">
+              <i class="fa-regular fa-calendar mr-1"></i> ${todo.due_date} ${isOverdue ? '(Lewat Deadline!)' : ''}
+            </span>
+          `;
+        }
+
+        return `
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border ${todo.is_done ? 'border-slate-200 bg-slate-50/60 opacity-80' : 'border-slate-200 shadow-sm hover:border-indigo-200'} transition flex items-start justify-between gap-4">
+            <div class="flex items-start space-x-3.5 flex-1 min-w-0">
+              <!-- Checkbox Toggle -->
+              <button onclick="toggleTodoDone(${todo.id}, ${todo.is_done})" class="mt-1 flex-shrink-0 w-6 h-6 rounded-lg border-2 ${todo.is_done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-indigo-500 text-transparent'} flex items-center justify-center transition">
+                <i class="fa-solid fa-check text-xs"></i>
+              </button>
+
+              <!-- Content -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <h4 class="text-sm sm:text-base font-bold text-slate-800 ${todo.is_done ? 'task-done' : ''} truncate">
+                    ${escapeHtml(todo.title)}
+                  </h4>
+                  ${categoryBadge}
+                  ${priorityBadge}
+                </div>
+
+                ${todo.description ? `
+                  <p class="text-xs text-slate-500 mt-1 line-clamp-2 ${todo.is_done ? 'task-done' : ''}">
+                    ${escapeHtml(todo.description)}
+                  </p>
+                ` : ''}
+
+                <div class="flex items-center space-x-3 mt-2.5">
+                  ${dueDateBadge}
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions (Edit / Delete) -->
+            <div class="flex items-center space-x-1 flex-shrink-0">
+              <button onclick="openEditTodoModal(${todo.id})" title="Edit" class="w-8 h-8 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center transition text-xs">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button onclick="handleDeleteTodo(${todo.id})" title="Hapus" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition text-xs">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, function(m) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        }[m];
+      });
+    }
+
+    async function toggleTodoDone(id, currentStatus) {
+      try {
+        const res = await fetch('/api/todos/' + id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ is_done: !currentStatus })
+        });
+        const data = await res.json();
+        if (data.success) {
+          fetchTodos();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function openTodoModal() {
+      document.getElementById('modal-todo-title').textContent = 'Tambah Todo Baru';
+      document.getElementById('todo-id').value = '';
+      document.getElementById('todo-title').value = '';
+      document.getElementById('todo-description').value = '';
+      document.getElementById('todo-priority').value = 'medium';
+      document.getElementById('todo-category').value = '';
+      document.getElementById('todo-duedate').value = '';
+      document.getElementById('modal-todo').classList.remove('hidden');
+    }
+
+    function openEditTodoModal(id) {
+      const todo = todosList.find(t => t.id === id);
+      if (!todo) return;
+
+      document.getElementById('modal-todo-title').textContent = 'Edit Todo';
+      document.getElementById('todo-id').value = todo.id;
+      document.getElementById('todo-title').value = todo.title;
+      document.getElementById('todo-description').value = todo.description || '';
+      document.getElementById('todo-priority').value = todo.priority || 'medium';
+      document.getElementById('todo-category').value = todo.category_id || '';
+      document.getElementById('todo-duedate').value = todo.due_date || '';
+      document.getElementById('modal-todo').classList.remove('hidden');
+    }
+
+    function closeTodoModal() {
+      document.getElementById('modal-todo').classList.add('hidden');
+    }
+
+    async function handleSaveTodo(e) {
+      e.preventDefault();
+      const id = document.getElementById('todo-id').value;
+      const title = document.getElementById('todo-title').value;
+      const description = document.getElementById('todo-description').value;
+      const priority = document.getElementById('todo-priority').value;
+      const category_id = document.getElementById('todo-category').value || null;
+      const due_date = document.getElementById('todo-duedate').value || null;
+
+      const payload = { title, description, priority, category_id, due_date };
+
+      try {
+        let res;
+        if (id) {
+          // Update
+          res = await fetch('/api/todos/' + id, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          // Create
+          res = await fetch('/api/todos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        }
+
+        const data = await res.json();
+        if (data.success) {
+          closeTodoModal();
+          fetchTodos();
+          Swal.fire({
+            icon: 'success',
+            title: id ? 'Todo Diperbarui' : 'Todo Ditambahkan',
+            timer: 1200,
+            showConfirmButton: false
+          });
+        } else {
+          Swal.fire({ icon: 'error', title: 'Gagal', text: data.message });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+      }
+    }
+
+    async function handleDeleteTodo(id) {
+      const confirm = await Swal.fire({
+        title: 'Hapus Todo?',
+        text: 'Todo yang dihapus tidak dapat dikembalikan.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        confirmButtonText: 'Ya, Hapus'
+      });
+
+      if (!confirm.isConfirmed) return;
+
+      try {
+        const res = await fetch('/api/todos/' + id, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          fetchTodos();
+          Swal.fire({
+            icon: 'success',
+            title: 'Berhasil Dihapus',
+            timer: 1000,
+            showConfirmButton: false
+          });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+      }
+    }
+  </script>
+</body>
+</html>

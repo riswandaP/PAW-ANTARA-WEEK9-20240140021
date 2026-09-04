@@ -102,4 +102,40 @@ function logout(req, res) {
   });
 }
 
-module.exports = { register, login, logout };
+// GET /api/auth/me -> cek user login aktif
+async function me(req, res) {
+  try {
+    if (!req.session || !req.session.userId) {
+      return sendResponse(res, {
+        code: 401,
+        success: false,
+        message: "Belum login",
+      });
+    }
+
+    const user = await User.findByPk(req.session.userId, {
+      attributes: ["id", "username", "createdAt"],
+    });
+
+    if (!user) {
+      return sendResponse(res, {
+        code: 404,
+        success: false,
+        message: "User tidak ditemukan",
+      });
+    }
+
+    return sendResponse(res, {
+      message: "User terautentikasi",
+      data: user,
+    });
+  } catch (err) {
+    return sendResponse(res, {
+      code: 500,
+      success: false,
+      message: err.message,
+    });
+  }
+}
+
+module.exports = { register, login, logout, me };
