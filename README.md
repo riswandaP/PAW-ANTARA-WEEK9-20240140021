@@ -140,3 +140,32 @@ Semua respon API mengembalikan format JSON konsisten:
   "data": { ... }
 }
 ```
+Bukti Screenshoot sesuai endpoint
+
+Daftar user baru:
+<img width="1917" height="1078" alt="Screenshot 2026-09-04 140734" src="https://github.com/user-attachments/assets/fb2c76a4-53c8-4f83-ac16-5235ea3c78da" />
+
+Login user & set session:
+<img width="1917" height="1078" alt="Screenshot 2026-09-04 140807" src="https://github.com/user-attachments/assets/5a87572d-61a8-472b-8f51-94129ddc1120" />
+
+Hapus session user
+<img width="1917" height="1078" alt="Screenshot 2026-09-04 140820" src="https://github.com/user-attachments/assets/ea0d66f7-1ad9-4598-9c80-087e97634935" />
+
+List semua todo user
+<img width="1917" height="1077" alt="Screenshot 2026-09-04 141500" src="https://github.com/user-attachments/assets/1e808183-58dd-4eae-ab82-30d7f9b16ea2" />
+
+Tambah todo baru
+<img width="1917" height="1078" alt="Screenshot 2026-09-04 141650" src="https://github.com/user-attachments/assets/b6284c07-3651-45a4-bb7c-021d5e6bef18" />
+
+Update todo
+<img width="1917" height="1075" alt="Screenshot 2026-09-04 141749" src="https://github.com/user-attachments/assets/5529b6fc-787b-426e-b836-5f5a7ca7e19a" />
+
+Hapus todo
+<img width="1893" height="1031" alt="Screenshot 2026-09-04 141800" src="https://github.com/user-attachments/assets/aef96606-3ca6-4b98-9cb9-5f51e894a214" />
+
+
+
+
+
+
+
